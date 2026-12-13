@@ -1,6 +1,6 @@
 # DARK — boutique numérique minimaliste
 
-DARK est une boutique numérique Next.js au design minimaliste inspiré des interfaces Apple, conçue pour Vercel + Neon PostgreSQL + authentification e-mail/mot de passe + LUZ PAY.
+DARK est une boutique numérique multi-pages (MPA) Next.js au design minimaliste inspiré des interfaces Apple, conçue pour Vercel + Neon PostgreSQL + authentification e-mail/mot de passe + LUZ PAY. Chaque section possède sa propre URL et son propre rendu serveur. La navigation entre pages utilise des liens HTML classiques (`<a href>`), avec chargement complet de la page, et non une navigation SPA centralisée.
 Les comptes et sessions sont stockés dans Neon. Les mots de passe sont hachés avec scrypt côté serveur. Les paiements sont créés côté serveur, les retours client ne valident jamais seuls une commande et les webhooks sont vérifiés sur le corps HTTP brut.
 
 ## Installation
@@ -23,6 +23,11 @@ Importer le dépôt GitHub, ajouter les variables `.env.example` dans Vercel, d�
 - URL de retour : `https://VOTRE-DOMAINE/payment/return`.
 - Le retour client déclenche une vérification serveur; la commande n'est jamais déclarée payée sur la seule valeur `status` dans l'URL.
 
+## Portefeuille DARK
+Le solde est calculé à partir du registre `wallet_ledger`. Les clients peuvent recharger par MonCash, NatCash, USSD ou carte via LUZ PAY. Le crédit n’est inscrit qu’après vérification serveur du statut `succeeded` et du montant. Les rechargements sont idempotents. Les achats peuvent aussi être débités directement du portefeuille; le débit et le passage de commande à `paid` sont effectués dans une transaction PostgreSQL.
+
+**Migration :** après mise à jour, exécuter à nouveau le fichier `db/schema.sql` dans Neon pour créer `wallet_topups` et ses index (les commandes `IF NOT EXISTS` préservent les données existantes).
+
 ## Connexion et administration
 L’inscription et la connexion utilisent l’adresse e-mail et un mot de passe haché avec scrypt côté serveur. Les utilisateurs, empreintes de sessions et expirations sont conservés dans Neon. Aucun compte Google ni service OAuth externe n’est requis. Pour promouvoir un administrateur, exécuter dans Neon : `UPDATE users SET role='admin' WHERE email='votre@email.com';` après la création du compte.
 
@@ -39,9 +44,11 @@ Les produits initiaux sont des exemples désactivés/non réels. Ajouter les vra
 ## Routes
 - `/` boutique
 - `/login` inscription et connexion e-mail/mot de passe
-- `/account` espace client / wallet local
+- `/account` espace client / portefeuille DARK (solde, rechargement, historique)
 - `/admin` administration minimale
-- `/api/checkout` création de commande et paiement
+- `/api/checkout` création de commande et paiement (LUZ PAY ou solde wallet)
+- `/api/wallet/topup` création d’un rechargement du portefeuille
 - `/api/webhooks/luzpay` webhook LUZ PAY
 - `/api/payment/verify` vérification serveur
 - `/payment/return` retour client
+\n\n## Interface et médias\nLes icônes d'interface sont des SVG inline. Aucun emoji n'est utilisé comme icône ou illustration de l'interface. Les pages sont responsives et disposent de routes distinctes.\n

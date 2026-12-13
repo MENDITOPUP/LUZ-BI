@@ -70,3 +70,18 @@ CREATE INDEX IF NOT EXISTS orders_user_idx ON orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS products_active_idx ON products(active, category);
 
 CREATE INDEX IF NOT EXISTS sessions_user_expiry_idx ON sessions(user_id, expires);
+
+
+-- Wallet funding transactions (all credits are posted only after provider verification).
+CREATE TABLE IF NOT EXISTS wallet_topups (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ amount_htg integer NOT NULL CHECK(amount_htg >= 20),
+ payment_reference text UNIQUE,
+ payment_method text NOT NULL,
+ status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','succeeded','failed')),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ paid_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS wallet_topups_user_idx ON wallet_topups(user_id,created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS wallet_ledger_idempotency_idx ON wallet_ledger(idempotency_key);
