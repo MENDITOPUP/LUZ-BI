@@ -1,0 +1,4 @@
+"use client";
+import {useEffect,useState} from "react";
+import {useSearchParams} from "next/navigation";
+export default function ReturnClient(){const p=useSearchParams(),ref=p.get("reference"),[msg,setMsg]=useState("Vérification du paiement en cours…");useEffect(()=>{if(!ref)return;fetch("/api/payment/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reference:ref})}).then(r=>r.json()).then(x=>setMsg(x.status==="succeeded"?"Paiement confirmé. Votre commande est payée.":x.status==="failed"?"Paiement échoué.":"Paiement en attente de confirmation.")).catch(()=>setMsg("Vérification indisponible. Consultez votre historique."));},[ref]);return <main className="center"><div className="panel login"><span className="eyebrow">DARK / CHECKOUT</span><h1>Résultat du paiement</h1><p>{msg}</p><a className="btn" href="/account">Voir mon compte</a></div></main>}
